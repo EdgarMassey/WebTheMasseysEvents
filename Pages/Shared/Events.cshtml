@@ -90,22 +90,50 @@
 <div class="container py-4">
     <h1>Events and pictures</h1>
     <p class="privacy-quote">
-        The Events and Pictures full option includes approximately 9000 pictures collected monthly over 28 years of our family life.
-        These pictures are organized by year and month, allowing those interested to  explore our family's journey through these years. 'Highlights' selects all events with text info.
-    
-    <!-- Picture ABOVE the cards -->
-    <div class="row mt-3">
-        <div class="col-12 d-flex justify-content-center">
-            <button type="button"
-                    class="p-0 border-0 bg-transparent"
-                    data-bs-toggle="modal"
-                    data-bs-target="#indexImageModal"
-                    data-fullsrc="/Photos/Memories.jpg"
-                    aria-label="Open image full size">
-                <img src="/Photos/Memories.jpg"
-                     alt="Family photo"
-                     class="index-footer-image fade-in img-fluid" />
-            </button>
+        The Events and Pictures full option includes approximately 9000 pictures
+        collected monthly over 28 years of our family life.
+        These pictures are organized by year and month, allowing those interested
+        to explore our family's journey through these years.
+        'Highlights' selects all events with text info.
+    </p>
+
+    <!-- Picture and description from EventsStartPicture.md -->
+    <div class="text-center mt-3 mb-4">
+        <button type="button"
+                class="p-0 border-0 bg-transparent"
+                data-bs-toggle="modal"
+                data-bs-target="#eventsStartImageModal"
+                aria-label="Open image full size">
+
+            <img src="@Model.StartPictureUrl"
+                 alt="@Model.StartPictureAlt"
+                 class="index-footer-image fade-in img-fluid" />
+        </button>
+
+        @if (!string.IsNullOrWhiteSpace(Model.StartPictureDescription))
+        {
+            <p class="mt-3 mb-0" style="white-space: pre-line;">@Model.StartPictureDescription</p>
+        }
+    </div>
+
+    <!-- Full-size picture popup -->
+    <div class="modal fade"
+         id="eventsStartImageModal"
+         tabindex="-1"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content bg-transparent border-0">
+                <button type="button"
+                        class="btn-close btn-close-white ms-auto me-2 mt-2"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+
+                <img src="@Model.StartPictureUrl"
+                     alt="@Model.StartPictureAlt"
+                     class="img-fluid rounded" />
+            </div>
         </div>
     </div>
  
