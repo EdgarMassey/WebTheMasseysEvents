@@ -34,9 +34,9 @@ body {
    ========================= */
 
 :root {
-    --family-bg: #e6dccf; /* medium warm tan */
-    --family-card: #f3ede4; /* lighter card surface */
-    --family-primary: #7a5f43; /* headings / links */
+    --family-bg: #e0e0e0;
+    --family-card: #f3f3f3;
+    --family-primary: #7a5f43;
     --family-secondary: #a68a6a;
     --family-text: #3b2e22;
 }
@@ -733,4 +733,8 @@ a.event-link {
     height: auto;
     aspect-ratio: auto;
     object-fit: contain;
+}
+.index-footer-image {
+    border: 5px solid grey;
+    border-radius: 5px;
 }

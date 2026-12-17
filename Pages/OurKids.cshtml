@@ -1,16 +1,93 @@
 ﻿@page "/OurKids"
 @model WebTheMasseysEvents.Pages.OurKidsModel
+@using System.Text.RegularExpressions
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+
+@{
+    var today = DateOnly.FromDateTime(DateTime.Today);
+
+    string pictureUrl = "";
+    string pictureAlt = "Our kids";
+    string pictureDescription = "";
+
+    // Read the optional Markdown file.
+    string mdPath = System.IO.Path.Combine(
+        Env.WebRootPath, "OurKidsPicture.md");
+
+    if (System.IO.File.Exists(mdPath))
+    {
+        string markdown = System.IO.File.ReadAllText(mdPath);
+
+        var match = Regex.Match(
+            markdown,
+            @"!\[(?<alt>[^\]]*)\]\((?<url>[^)]+)\)");
+
+        if (match.Success)
+        {
+            string url = match.Groups["url"].Value.Trim();
+
+            if ((url.StartsWith("/") && !url.StartsWith("//") && !url.Contains('\\')) ||
+                (Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+                 (uri.Scheme == "https" || uri.Scheme == "http")))
+            {
+                pictureUrl = url;
+                pictureAlt = match.Groups["alt"].Value;
+
+                pictureDescription = markdown
+                    .Remove(match.Index, match.Length)
+                    .Trim();
+            }
+        }
+    }
+}
 
 <div class="container py-4">
     <h1>Our Kids</h1>
     <p class="text-muted">A little snapshot of our six adult children and their families.</p>
 
-    @{
-        var today = DateOnly.FromDateTime(DateTime.Today);
+    <!-- Optional picture and description from OurKidsPicture.md -->
+    @if (!string.IsNullOrWhiteSpace(pictureUrl))
+    {
+        <div class="text-center mt-3 mb-4 d-flex flex-column align-items-center">
+            <button type="button"
+                    class="p-0 m-0 border-0 bg-transparent"
+                    style="line-height: 0;"
+                    data-bs-toggle="modal"
+                    data-bs-target="#ourKidsStartImageModal"
+                    aria-label="Open image full size">
 
-           }
+                <img src="@pictureUrl"
+                     alt="@pictureAlt"
+                     class="index-footer-image fade-in img-fluid d-block m-0" />
+            </button>
 
+            @if (!string.IsNullOrWhiteSpace(pictureDescription))
+            {
+                <div class="text-center text-muted m-0 p-0">@pictureDescription</div>
+            }
+        </div>
 
+        <!-- Full-size picture popup -->
+        <div class="modal fade"
+             id="ourKidsStartImageModal"
+             tabindex="-1"
+             aria-hidden="true">
+
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content bg-transparent border-0">
+                    <button type="button"
+                            class="btn-close btn-close-white ms-auto me-2 mt-2"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                    <img src="@pictureUrl"
+                         alt="@pictureAlt"
+                         class="img-fluid rounded" />
+                </div>
+            </div>
+        </div>
+    }
 
     <div class="row g-3 mt-2">
         @foreach (var k in Model.Kids)
@@ -19,8 +96,8 @@
 
             <div class="col-12 col-md-6 col-lg-4">
                 <a class="text-decoration-none kid-card-link"
-                       asp-page="/OurKids/Index"
-                       asp-route-slug="@k.Slug.ToLowerInvariant()">
+                   asp-page="/OurKids/Index"
+                   asp-route-slug="@k.Slug.ToLowerInvariant()">
 
                     <div class="card h-100 shadow-sm ourkids-card position-relative">
 
@@ -37,6 +114,7 @@
                         {
                             <img src="@k.Cover"
                                  class="card-img-top kid-thumb"
+                                 style="border:5px solid grey; border-radius:5px;"
                                  alt="@k.Name" />
                         }
 
@@ -66,39 +144,40 @@
         }
     </div>
 </div>
+
 <script>
     document.addEventListener("DOMContentLoaded", () => {
 
-      const ver = window.SITE_FLAGS?.kidsNewVersion || "default";
-      const STORAGE_KEY = "visitedKids_" + ver;
+        const ver = window.SITE_FLAGS?.kidsNewVersion || "default";
+        const STORAGE_KEY = "visitedKids_" + ver;
 
-      const visited = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        const visited = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
 
-           document.querySelectorAll(".kid-new-badge").forEach(badge => {
-      const slug = badge.dataset.kidSlug;
-      const newUntil = badge.dataset.newUntil || "";
+        document.querySelectorAll(".kid-new-badge").forEach(badge => {
+            const slug = badge.dataset.kidSlug;
+            const newUntil = badge.dataset.newUntil || "";
 
-      const seenSamePeriod = visited[slug] && visited[slug] === newUntil;
+            const seenSamePeriod = visited[slug] && visited[slug] === newUntil;
 
-      if (seenSamePeriod) {
-        badge.style.display = "none";
-      } else {
-        badge.style.display = "inline-block"; // <-- IMPORTANT
-      }
-    });
-
-      document.querySelectorAll(".ourkids-card").forEach(card => {
-        card.addEventListener("click", () => {
-          const badge = card.querySelector(".kid-new-badge");
-          if (!badge) return;
-
-          const slug = badge.dataset.kidSlug;
-          const newUntil = badge.dataset.newUntil || "";
-
-          visited[slug] = newUntil;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(visited));
+            if (seenSamePeriod) {
+                badge.style.display = "none";
+            } else {
+                badge.style.display = "inline-block"; // <-- IMPORTANT
+            }
         });
-      });
+
+        document.querySelectorAll(".ourkids-card").forEach(card => {
+            card.addEventListener("click", () => {
+                const badge = card.querySelector(".kid-new-badge");
+                if (!badge) return;
+
+                const slug = badge.dataset.kidSlug;
+                const newUntil = badge.dataset.newUntil || "";
+
+                visited[slug] = newUntil;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(visited));
+            });
+        });
 
     });
 </script>

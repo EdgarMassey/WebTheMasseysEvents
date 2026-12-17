@@ -76,7 +76,11 @@
 
             <div class="kid-cover-wrap w-100">
                 <img src="@coverUrl"
-                     class="kid-cover rounded"
+                     class="kid-cover"
+                     style="width:auto;
+                max-width:100%;
+                border:5px solid grey;
+                border-radius:5px;"
                      alt="@Model.Kid.Name" />
             </div>
         }
@@ -107,7 +111,10 @@
                                 data-full="@url"
                                 data-caption="@caption">
                             <img src="@url"
-                                 class="kid-thumb-img rounded"
+                                 class="kid-thumb-img"
+                                 style="border:5px solid grey;
+                            border-radius:5px;
+                            box-sizing:border-box;"
                                  loading="lazy"
                                  alt="@caption" />
                         </button>

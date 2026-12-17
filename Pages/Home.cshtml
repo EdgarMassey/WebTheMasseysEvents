@@ -1,54 +1,105 @@
-@page  
+@page
+@using System
+@using System.Text.RegularExpressions
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+
 @{
     ViewData["Title"] = "Our Home";
+
+    // Default picture
+    string pictureUrl = "/Photos/Oldhouse.jpg";
+    string pictureAlt = "Our home";
+    string pictureDescription = "";
+
+    // Read Markdown file
+    string mdPath = System.IO.Path.Combine(
+        Env.WebRootPath, "HomePicture.md");
+
+    if (System.IO.File.Exists(mdPath))
+    {
+        string markdown = System.IO.File.ReadAllText(mdPath);
+
+        var match = Regex.Match(
+            markdown,
+            @"!\[(?<alt>[^\]]*)\]\((?<url>[^)]+)\)");
+
+        if (match.Success)
+        {
+            string url = match.Groups["url"].Value.Trim();
+
+            if ((url.StartsWith("/") && !url.StartsWith("//") && !url.Contains('\\')) ||
+                (Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+                 (uri.Scheme == "https" || uri.Scheme == "http")))
+            {
+                pictureUrl = url;
+                pictureAlt = match.Groups["alt"].Value;
+            }
+
+            pictureDescription = markdown
+                .Remove(match.Index, match.Length)
+                .Trim();
+        }
+    }
 }
 
 <div class="py-4">
     <h1>Our Home</h1>
-    <p class="text-muted">Our house through time and space.</p>
 
-    <!-- Picture ABOVE the cards -->
+    <!-- Picture and description directly together ABOVE the cards -->
     <div class="row mt-3">
-        <div class="col-12 d-flex justify-content-center">
+        <div class="col-12 d-flex flex-column align-items-center">
             <button type="button"
-                    class="p-0 border-0 bg-transparent"
+                    class="p-0 m-0 border-0 bg-transparent"
+                    style="line-height: 0;"
                     data-bs-toggle="modal"
                     data-bs-target="#indexImageModal"
-                    data-fullsrc="/Photos/Oldhouse.jpg"
                     aria-label="Open image full size">
-                <img src="/Photos/Oldhouse.jpg"
-                     alt="Family photo"
-                     class="index-footer-image fade-in img-fluid" />
+                <img src="@pictureUrl"
+                     alt="@pictureAlt"
+                     class="index-footer-image fade-in img-fluid d-block m-0"
+                     style="border:5px solid grey; border-radius:5px;" />
             </button>
+            @if (!string.IsNullOrWhiteSpace(pictureDescription))
+            {
+                <div class="text-center text-muted m-0 p-0">@pictureDescription</div>
+            }
         </div>
     </div>
-
 
     <!-- Cards BELOW the picture -->
     <div class="row g-4 mt-4">
         <div class="col-md-4">
-            <a class="card text-decoration-none h-100 home-menu-card" href="/Home/Historic">
+            <a class="card text-decoration-none h-100 home-menu-card"
+               href="/Home/Historic">
                 <div class="card-body">
                     <h5 class="card-title">Historic</h5>
-                    <p class="card-text text-muted">Older photos and memories.</p>
+                    <p class="card-text text-muted">
+                        Older photos and memories.
+                    </p>
                 </div>
             </a>
         </div>
 
         <div class="col-md-4">
-            <a class="card text-decoration-none h-100 home-menu-card" href="/Home/Exterior">
+            <a class="card text-decoration-none h-100 home-menu-card"
+               href="/Home/Exterior">
                 <div class="card-body">
                     <h5 class="card-title">Exterior</h5>
-                    <p class="card-text text-muted">Outside views and changes.</p>
+                    <p class="card-text text-muted">
+                        Outside views and changes.
+                    </p>
                 </div>
             </a>
         </div>
 
         <div class="col-md-4">
-            <a class="card text-decoration-none h-100 home-menu-card" href="/Home/Interior">
+            <a class="card text-decoration-none h-100 home-menu-card"
+               href="/Home/Interior">
                 <div class="card-body">
                     <h5 class="card-title">Interior</h5>
-                    <p class="card-text text-muted">Inside rooms and details.</p>
+                    <p class="card-text text-muted">
+                        Inside rooms and details.
+                    </p>
                 </div>
             </a>
         </div>
@@ -56,7 +107,9 @@
 </div>
 
 <!-- Modal -->
-<div class="modal fade" id="indexImageModal" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="indexImageModal"
+     tabindex="-1" aria-hidden="true">
+
     <div class="modal-dialog modal-dialog-centered modal-xl">
         <div class="modal-content bg-transparent border-0">
 
@@ -66,27 +119,9 @@
                     aria-label="Close"></button>
 
             <img id="indexModalImage"
-                 src=""
+                 src="@pictureUrl"
                  class="img-fluid rounded"
-                 alt="Family photo" />
+                 alt="@pictureAlt" />
         </div>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-
-            var img = document.getElementById("indexModalImage");
-            if (!img) return;
-
-            document.addEventListener("click", function (e) {
-                var btn = e.target.closest('[data-bs-target="#indexImageModal"][data-fullsrc]');
-                if (!btn) return;
-
-                img.src = btn.getAttribute("data-fullsrc");
-            });
-        });
-    </script>
-}
-
