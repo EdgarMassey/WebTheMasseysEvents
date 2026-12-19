@@ -1,0 +1,199 @@
+﻿<div class="modal fade" id="photoModal" tabindex="-1"
+     aria-labelledby="photoModalCaption" aria-hidden="true">
+
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title" id="photoModalCaption"></h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+
+            </div>
+
+            <div class="modal-body text-center position-relative">
+
+                <button type="button"
+                        id="prevPhoto"
+                        class="position-absolute top-50 start-0 translate-middle-y ms-3 btn btn-dark rounded-circle"
+                        style="z-index:10;"
+                        aria-label="Previous photo">
+                    ‹
+                </button>
+
+                <img id="photoModalImg"
+                     class="img-fluid"
+                     alt="Full size photo"
+                     style="max-width:100%;
+                max-height:75vh;
+                width:auto;
+                height:auto;
+                object-fit:contain;
+                cursor:zoom-out;"
+                     data-bs-dismiss="modal" />
+
+                <button type="button"
+                        id="nextPhoto"
+                        class="position-absolute top-50 end-0 translate-middle-y me-3 btn btn-dark rounded-circle"
+                        style="z-index:10;"
+                        aria-label="Next photo">
+                    ›
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    (function() {
+
+        const modal = document.getElementById('photoModal');
+        const img = document.getElementById('photoModalImg');
+        const cap = document.getElementById('photoModalCaption');
+        const nextBtn = document.getElementById('nextPhoto');
+        const prevBtn = document.getElementById('prevPhoto');
+
+        if (!modal || !img) return;
+
+        let items = [];
+        let index = 0;
+
+        function getItems() {
+            return Array.from(document.querySelectorAll(
+                '[data-bs-target="#photoModal"][data-fullsrc]'
+            ));
+        }
+
+        function niceCaption(raw) {
+            if (!raw) return "";
+
+            return raw.replace(/[_-]/g, " ")
+                .replace(/\.(jpg|jpeg|png|webp|gif|bmp)$/i, "")
+                .trim();
+        }
+
+        function showItem(i) {
+
+            if (!items.length) return;
+
+            if (i < 0) i = items.length - 1;
+            if (i >= items.length) i = 0;
+
+            index = i;
+
+            const el = items[index];
+
+            img.src = el.getAttribute('data-fullsrc');
+
+            const caption = niceCaption(
+                el.getAttribute('data-caption')
+            );
+
+            cap.textContent = caption || "Photo";
+
+            // Hide navigation if there is only one picture
+            prevBtn.classList.toggle('d-none', items.length <= 1);
+            nextBtn.classList.toggle('d-none', items.length <= 1);
+        }
+
+        modal.addEventListener('show.bs.modal', function(event) {
+
+            items = getItems();
+
+            let trigger = event.relatedTarget;
+
+            trigger = trigger?.closest?.('[data-fullsrc]') || trigger;
+
+            index = items.indexOf(trigger);
+
+            if (index < 0) index = 0;
+
+            showItem(index);
+        });
+
+        nextBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            showItem(index + 1);
+        });
+
+        prevBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            showItem(index - 1);
+        });
+
+        document.addEventListener('keydown', function(e) {
+
+            if (!modal.classList.contains('show')) return;
+
+            if (e.key === "ArrowRight") {
+                showItem(index + 1);
+            }
+
+            if (e.key === "ArrowLeft") {
+                showItem(index - 1);
+            }
+        });
+
+        // Touchscreen navigation
+
+        const swipeTarget = modal.querySelector('.modal-body');
+
+        let startX = 0;
+        let startY = 0;
+        let tracking = false;
+
+        swipeTarget.addEventListener('touchstart', function(e) {
+
+            if (!modal.classList.contains('show')) return;
+
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            tracking = true;
+
+        }, { passive: true });
+
+        swipeTarget.addEventListener('touchmove', function(e) {
+
+            if (!tracking) return;
+
+            const dx = e.touches[0].clientX - startX;
+            const dy = e.touches[0].clientY - startY;
+
+            if (Math.abs(dx) > 10 && Math.abs(dy) < 10) {
+                e.preventDefault();
+            }
+
+        }, { passive: false });
+
+        swipeTarget.addEventListener('touchend', function(e) {
+
+            if (!tracking) return;
+
+            tracking = false;
+
+            const dx = e.changedTouches[0].clientX - startX;
+            const dy = e.changedTouches[0].clientY - startY;
+
+            if (Math.abs(dy) > 60) return;
+
+            if (dx <= -50) showItem(index + 1);
+            else if (dx >= 50) showItem(index - 1);
+
+        }, { passive: true });
+
+        swipeTarget.addEventListener('touchcancel', function() {
+            tracking = false;
+        });
+
+    })();
+</script>

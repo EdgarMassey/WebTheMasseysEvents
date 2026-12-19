@@ -32,6 +32,15 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Remove="Pages\Shared\Index.cshtml.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <Content Remove="Pages\Shared\Index.cshtml" />
+	  <Content Remove="Pages\Shared\_ValidationScriptsPartial.cshtml" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<Content Update="wwwroot\Photos\**\*">
 			<CopyToPublishDirectory>Never</CopyToPublishDirectory>
 		</Content>

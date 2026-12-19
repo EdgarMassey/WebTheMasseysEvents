@@ -9852,3 +9852,4 @@ wwwroot\StartPicture.md
 wwwroot\EventsStartPicture.md
 wwwroot\Homepicture.md
 wwwroot\OurKidsPicture.md
+wwwroot\Photos\Quotes\Desiderata.jpg
